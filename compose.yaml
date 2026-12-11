@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: polyot
+      POSTGRES_USER: polyot
+      POSTGRES_PASSWORD: polyot-local
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - polyot-db:/var/lib/postgresql/data
+volumes:
+  polyot-db:
+

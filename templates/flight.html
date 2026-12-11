@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block content %}
+<a href="{% url 'search' %}">← Поиск</a><h1>{{ flight.race.departure.city }} → {{ flight.race.arrival.city }}</h1>
+<p>{{ flight.race.number }} · {{ start }} → {{ end }} по местному времени</p>
+<div class="split"><section class="panel"><h2>Схема салона</h2>
+<form method="post" action="{% url 'reserve' flight.pk %}" data-seats>{% csrf_token %}
+{% for cls,row,groups in rows %}<div class="seatrow"><span class="row-number">{{ row }}</span><span class="class-code" title="{{ cls.name }}">{{ cls.code }}</span>
+{% for group in groups %}<div class="seatgroup">{% for seat in group %}<label class="seat">
+<input type="checkbox" name="seats" value="{{ seat }}" aria-label="{{ seat }}{% if seat in busy %}, занято{% endif %}" {% if seat in busy or closed %}disabled{% endif %}>
+<span>{% if seat in busy %}×{% else %}{{ seat|last }}{% endif %}</span></label>{% endfor %}</div>{% endfor %}</div>{% endfor %}
+{% if closed %}<p>Продажи закрыты.</p>{% elif user.role == "USR" %}<p data-selection aria-live="polite">Выберите кресла.</p><button>Далее</button>
+{% elif not user.is_authenticated %}<p><a href="{% url 'login' %}?next={{ request.path }}">Войдите</a>, чтобы закрепить выбранные места.</p>{% endif %}
+</form></section><aside class="panel"><h2>Тарифы</h2>
+{% for cls,amount in fares %}<p><strong>{{ cls.name }}</strong> · {{ amount }} ₽{% if cls.description %}<br>{{ cls.description }}{% endif %}</p>{% endfor %}
+<p class="muted">× — занято. Выбор кресла входит в цену. После нажатия «Далее» бронь действует до 10 минут.</p></aside></div>
+{% endblock %}
+

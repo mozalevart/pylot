@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block content %}
+<a href="{% url 'orders' %}">← Мои заказы</a><h1>Заказ № {{ order.pk }}</h1>
+<p>{{ order.flight.race }} · {{ order.effective_status.label }}</p>
+<p>{{ local_times.0 }} → {{ local_times.1 }} по местному времени</p>
+<div class="split"><section class="panel"><h2>Пассажиры и места</h2>
+{% if order.effective_status == 'HOLD' %}
+<p>Бронь действует ещё <strong data-deadline="{{ deadline|date:'U' }}">до {{ deadline|date:"H:i" }} UTC</strong>.</p>
+<p><a href="{% url 'passenger_new' %}?next={{ request.path }}">Добавить карточку пассажира</a></p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button>Сохранить данные</button></form>
+{% endif %}
+<ul>{% for position in order.positions.all %}<li><strong>{{ position.seat_name }}</strong>
+{% if position.first_name %} · {{ position.last_name }} {{ position.first_name }} {{ position.middle_name }}{% endif %}
+ · {{ position.ticket_price }} ₽{% if position.is_insurance %} + страховка {{ position.insurance_price }} ₽{% endif %}
+{% if order.effective_status == 'PAID' %}<br><small>{{ position.birth_date|date:"d.m.Y" }} · {{ position.get_document_type_display }} · {{ position.document_number }}</small>{% endif %}
+</li>{% endfor %}</ul>
+</section><aside class="panel"><h2>Итого {{ order.total }} ₽</h2>
+{% if order.effective_status == 'HOLD' %}
+{% if ready %}<form method="post" action="{% url 'pay' order.pk %}">{% csrf_token %}<button>Оплатить</button></form>
+{% else %}<p>Сначала сохраните данные всех пассажиров.</p>{% endif %}
+<form method="post" action="{% url 'cancel' order.pk %}" data-confirm="Отменить заказ и освободить места?">{% csrf_token %}<button class="secondary">Отменить бронь</button></form>
+{% endif %}
+<h3>Попытки оплаты</h3><ul>{% for item in order.payments.all %}<li>{{ item.get_status_display }} · {{ item.amount }} ₽
+{% if item.status == 'PENDING' and order.effective_status == 'HOLD' %}<a href="{% url 'payment' order.pk item.pk %}">Продолжить</a>{% endif %}</li>{% empty %}<li>Пока нет</li>{% endfor %}</ul></aside></div>{% endblock %}
+

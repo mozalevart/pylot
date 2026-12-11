@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<h1>Пассажиры</h1><p><a class="button" href="{% url 'passenger_new' %}">Добавить пассажира</a></p>
+{% for card in cards %}<article class="panel result"><div><h2>{{ card }}</h2><p>{{ card.birth_date|date:"d.m.Y" }} · {{ card.get_document_type_display }}</p></div>
+<div class="actions"><a href="{% url 'passenger_edit' card.pk %}">Изменить</a><form method="post" action="{% url 'passenger_delete' card.pk %}" data-confirm="Удалить карточку пассажира?">{% csrf_token %}<button class="secondary">Удалить</button></form></div></article>
+{% empty %}<p>Сохранённых карточек пока нет.</p>{% endfor %}{% endblock %}

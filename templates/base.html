@@ -1,0 +1,14 @@
+{% load static %}<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Polyot{% endblock %}</title><link rel="stylesheet" href="{% static 'polyot.css' %}">
+<script defer src="{% static 'polyot.js' %}"></script></head>
+<body><header><nav><a class="brand" href="{% url 'search' %}"><span>✈</span> Polyot</a><div class="navlinks">
+<a href="{% url 'search' %}">Поиск</a>
+{% if user.is_authenticated %}
+{% if user.role == 'USR' %}<a href="{% url 'orders' %}">Заказы</a><a href="{% url 'passengers' %}">Пассажиры</a>
+{% else %}<a href="{% url 'admin:index' %}">Управление</a><a href="{% url 'invite' %}">Приглашение</a>{% endif %}
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link">Выйти</button></form>
+{% else %}<a href="{% url 'login' %}">Войти</a><a href="{% url 'register' %}">Регистрация</a>{% endif %}
+</div></nav></header>
+<main>{% for message in messages %}<p role="status" class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+{% block content %}{% endblock %}</main><footer>Polyot · Учебный сервис бронирования авиабилетов</footer></body></html>

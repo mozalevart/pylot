@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block content %}<section class="panel narrow">
+<a href="{% url 'order' order.pk %}">← Заказ № {{ order.pk }}</a><h1>Имитатор оплаты</h1>
+<p>Учебная операция. Реквизиты карты не нужны.</p><h2>{{ payment.amount }} ₽</h2>
+{% if payment.status == 'PENDING' and order.effective_status == 'HOLD' %}<form method="post" class="actions">{% csrf_token %}
+<button name="result" value="success">Успешная оплата</button><button class="secondary" name="result" value="failure">Ошибка оплаты</button></form>
+{% else %}<p>{{ payment.get_status_display }}. {{ order.effective_status.label }}.</p>{% endif %}</section>{% endblock %}

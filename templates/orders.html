@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<h1>Мои заказы</h1>{% for order in orders %}<article class="panel result"><div>
+<small>№ {{ order.pk }} · {{ order.effective_status.label }}</small><h2>{{ order.flight.race }}</h2>
+<p>{{ order.total }} ₽</p></div><a class="button" href="{% url 'order' order.pk %}">Открыть</a></article>
+{% empty %}<p>Заказов пока нет. <a href="{% url 'search' %}">Найти полёт</a></p>{% endfor %}{% endblock %}

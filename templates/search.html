@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block content %}
+<section class="hero"><p class="eyebrow">АВИАКОМПАНИЯ POLYOT</p><h1>Куда полетим?</h1><p>Найдите полёт и выберите своё место в салоне.</p></section>
+<form method="get" class="panel search-grid" aria-label="Поиск полётов">
+{% for field in form %}<div>{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
+<button>Найти полёты</button></form>
+{% if form.is_bound and not form.errors %}<h2>Результаты поиска</h2>{% endif %}
+{% for result in results %}<article class="panel result">
+<div><small>{{ result.flight.race.number }} · {{ result.flight.aircraft.name }}</small>
+<h2>{{ result.flight.race.departure.city }} → {{ result.flight.race.arrival.city }}</h2>
+<p>{{ result.start }} → {{ result.end }} <small>местное время</small></p>
+<div class="tags">{% for fare in result.fares %}<span>{{ fare.name }} · {{ fare.count }} мест · {{ fare.price }} ₽</span>{% endfor %}</div></div>
+<a class="button" href="{% url 'flight' result.flight.pk %}">Выбрать места</a></article>
+{% empty %}{% if form.is_bound and not form.errors %}<p class="notice">Подходящих полётов нет. Измените дату или фильтры.</p>{% endif %}{% endfor %}
+{% endblock %}
+

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}{{ title }} · Polyot{% endblock %}{% block content %}
+<section class="panel narrow"><h1>{{ title }}</h1><form method="post">{% csrf_token %}
+{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+{{ form.as_p }}<button>{% if title == 'Вход' %}Войти{% else %}Сохранить{% endif %}</button></form>
+{% if invite_url %}<div class="notice"><p>Ссылка на 24 часа</p><p><a href="{{ invite_url }}">{{ invite_url }}</a></p><p>Временный код <strong>{{ invite_code }}</strong></p><p>Передайте ссылку и код приглашённому администратору.</p></div>{% endif %}
+{% if title == 'Карточка пассажира' %}<p class="muted">Введите серию и номер подряд. Паспорт РФ — 10 цифр, загранпаспорт РФ — 9 цифр, свидетельство — например IV-МЮ123456.</p>{% endif %}
+</section>{% endblock %}
